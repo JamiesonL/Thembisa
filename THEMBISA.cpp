@@ -1792,7 +1792,8 @@ void Adult::GetEndProfile()
 		StopCABLA = 1.0 - exp(-1.0/(12.0 * CABLAdur[Sex]));
 		if (MSMind == 1) { //LJ added MSM specific duration
 			StopCABLA = 1.0 - exp(-1.0 / (12.0 * CABLAdur[2]));
-		}
+		}	
+
 		StopPrEP = 1.0 - exp(-1.0/(12.0 * PrEPdur[Sex]));
 		if (MSMind == 1) { //LJ added MSM specific duration
 			StopPrEP = 1.0 - exp(-1.0 / (12.0 * PrEPdur[2]));
@@ -26579,15 +26580,17 @@ void SetSQ() {
 //                     level 1..4 = B+1, B+2, B+3, Max
 // ResampleSize = 53
 // ---------------------------------------------------------------------------
+
+
 void SetTBscenario()
 {
-	static double XpNegBase[86][2];
-	static double ILTFU1base = 0.0;
+	//static double XpNegBase[86][2];  //removed because defined in header file
+	//static double ILTFU1base = 0.0; //removed because defined in header file
 	// snapshot of the baseline values read from TBrollout.txt / sampled posterior (Leigh's 2.2 values), restored every call
 	static double TPT3HPbase[86], RatePrevBase[86], PropPrevBase[86], RateARTbase[86], PropARTbase[86];
 	ILTFU_indi = 0;
 
-	if (CurrYear == 2024) {
+	if (CurrYear == 2026) {
 		for (int i = 0; i < 86; i++) { for (int ii = 0; ii < 2; ii++) { XpNegBase[i][ii] = CultureConfirmXpNeg[i][ii]; } }
 		ILTFU1base = InitialLTFU[1];
 		for (int i = 0; i < 86; i++) {
@@ -26605,18 +26608,23 @@ void SetTBscenario()
  
 	// Assumptions for all scenarios, including baseline
 	if (CurrYear >= 2026) {
-		for (int i = 32; i < 61; i++) { MicroscopyPropn[i] = 0.0; IPTduration[i] = 6.0; }
+		for (int i = 32; i < 86; i++) { MicroscopyPropn[i] = 0.0; IPTduration[i] = 6.0; }
 	}
  
+	//int yr;                                        // 0 = 2026, 1 = 2027, 2 = 2028+
+	//if (CurrYear == 2027)      yr = 0;             // CurrYear is the year BEFORE the one about to be simulated
+	//else if (CurrYear == 2028) yr = 1;
+	//else if (CurrYear > 2028)  yr = 2;
+	//else return;
+
 	int yr;                                        // 0 = 2026, 1 = 2027, 2 = 2028+
-	if (CurrYear == 2025)      yr = 0;             // CurrYear is the year BEFORE the one about to be simulated
-	else if (CurrYear == 2026) yr = 1;
-	else if (CurrYear > 2026)  yr = 2;
-	else return;
+	if (CurrYear == 2026)      yr = 0;             // CurrYear is the year BEFORE the one about to be simulated
+	else if (CurrYear == 2027) yr = 1;
+	else yr = 2;
  
 	// ---- STATUS QUO from 2026, as in the coverage workbook (Baseline column, Google doc) ----
 	const double D2D_BASE = 0.02;                  // RateD2Dscreen baseline (D2D symptom screening sheet)
-	for (int i = 35; i < 61; i++) {
+	for (int i = 35; i < 86; i++) {
 		// 3HP, TUTT for PLHIV and previous-TB TUTT = Leigh's 2.2 values (TBrollout.txt / sampled posterior),
 		// restored from the snapshot each call so one scenario's levels cannot carry over into the next simulation
 		TPTfraction3HP[i]         = TPT3HPbase[i];
@@ -26630,6 +26638,10 @@ void SetTBscenario()
 		PropnD2DdCXR[i]           = 0.0097;
 		PropnHHcontactTUTT[i]     = 0.0;           // HH TUTT left out of the baseline
 	}
+
+	// restore culture and ILTFU baselines so the culture/ILTFU scenarios cannot carry over into later runs
+	for (int i = 35; i < 86; i++) { CultureConfirmXpNeg[i][1] = XpNegBase[i][1]; }
+	InitialLTFU[1] = ILTFU1base;
  
 	//if (CurrSim < 2) return;                       // baseline: nothing more to change
 
@@ -26665,7 +26677,7 @@ void SetTBscenario()
 	// 12 Initial loss to follow-up
 	static const double iltfu[3][5]     = { {0.18,0.17333,0.16667,0.16,0.15333}, {0.18,0.16667,0.15333,0.14,0.12667}, {0.18,0.16,0.14,0.12,0.1} };
  
-	for (int i = 35; i < 61; i++) {
+	for (int i = 35; i < 86; i++) {
 		switch (k) {
 		case 0:  // TPT_PLHIV
 			//TPTfraction3HP[i] = tpt3HP[yr][lvl];
@@ -26712,6 +26724,7 @@ void SetTBscenario()
 		case 11: // Culture_testing_PLHIV (relative to the 1.01 baseline)
 			CultureConfirmXpNeg[i][1] = XpNegBase[i][1] * cult[yr][lvl] / 1.01;
 			break;
+			
 		case 12: // ILTFU (relative to the sampled baseline, 0.18 in the coverage sheet)
 			ILTFU_indi = 1;	
 			InitialLTFU[1] = ILTFU1base * iltfu[yr][lvl] / 0.18;
@@ -26728,9 +26741,14 @@ void SetTBscenario()
 	}
 }
 
+
+//Code for Steve- baseline and FM values
+/*
  
 void SimInvestmentCase() {
 	SetSQ();
+
+	if (TBinclude == 1){SetTBscenario();}
 
 	if (CurrSim==2){
 
@@ -26797,7 +26815,7 @@ void SimInvestmentCase() {
 		}
 	}	
 }
-
+*/
 
 
 
@@ -27277,7 +27295,7 @@ void SimInvestmentCase() {
 			if (i == 2) { RR_ARTinit[i] = 3.04; }	
 			if (i == 3) { RR_ARTinit[i] = 3.72; }	
 			if (i == 4) { RR_ARTinit[i] = 4.4; }	
-			if (i == 5) { RR_ARTinit[i] = 5.08; }	
+			if (i == 5) { RR_*ARTinit[i] = 5.08; }	
 			if (i == 6) { RR_ARTinit[i] = 5.76; }	
 			if (i == 7) { RR_ARTinit[i] = 6.44; }	
 			if (i == 8) { RR_ARTinit[i] = 7.12; }	
@@ -27393,114 +27411,255 @@ void SimInvestmentCase() {
 */
 
 
-/*
+
 
 void SimInvestmentCase() {
 	SetSQ();	
-	
+
+
+	// sets baseline TB variables
+	if (IncludeTB == 1){SetTBscenario();}
+
+	// ======================= HIV interventions =======================
+
+	// MMC
 	if (CurrSim==2) { Int_MMCBm2();}
-if (CurrSim==3) { Int_MMCBm1();}
+	if (CurrSim==3) { Int_MMCBm1();}
+	if (CurrSim==4) { Int_MMCBp1();}
+	if (CurrSim==5) { Int_MMCBp2();}
+	if (CurrSim==6) { Int_MMCBp3();}
+	if (CurrSim==7) { Int_MMCMax();}
 
-if (CurrSim==4) { Int_MMCBp1();}
-if (CurrSim==5) { Int_MMCBp2();}
-if (CurrSim==6) { Int_MMCBp3();}
-if (CurrSim==7) { Int_MMCMax();}
-if (CurrSim==8) { Int_EIMCBm2();}
-if (CurrSim==9) { Int_EIMCBm1();}
+	// EIMC
+	if (CurrSim==8) { Int_EIMCBm2();}
+	if (CurrSim==9) { Int_EIMCBm1();}
+	if (CurrSim==10) { Int_EIMCBp1();}
+	if (CurrSim==11) { Int_EIMCBp2();}
+	if (CurrSim==12) { Int_EIMCBp3();}
+	if (CurrSim==13) { Int_EIMCMax();}
 
-if (CurrSim==10) { Int_EIMCBp1();}
-if (CurrSim==11) { Int_EIMCBp2();}
-if (CurrSim==12) { Int_EIMCBp3();}
-if (CurrSim==13) { Int_EIMCMax();}
-if (CurrSim==14) { Int_CondomSupplyBm2();}
-if (CurrSim==15) { Int_CondomSupplyBm1();}
+	// Condom supply
+	if (CurrSim==14) { Int_CondomSupplyBm2();}
+	if (CurrSim==15) { Int_CondomSupplyBm1();}
+	if (CurrSim==16) { Int_CondomSupplyBp1();}
+	if (CurrSim==17) { Int_CondomSupplyBp2();}
+	if (CurrSim==18) { Int_CondomSupplyBp3();}
+	if (CurrSim==19) { Int_CondomSupplyMax();}
 
-if (CurrSim==16) { Int_CondomSupplyBp1();}
-if (CurrSim==17) { Int_CondomSupplyBp2();}
-if (CurrSim==18) { Int_CondomSupplyBp3();}
-if (CurrSim==19) { Int_CondomSupplyMax();}
-if (CurrSim==20) { Int_Test6monthsBm2();}
-if (CurrSim==21) { Int_Test6monthsBm1();}
+	// Test 6 months
+	if (CurrSim==20) { Int_Test6monthsBm2();}
+	if (CurrSim==21) { Int_Test6monthsBm1();}
+	if (CurrSim==22) { Int_Test6monthsBp1();}
+	if (CurrSim==23) { Int_Test6monthsBp2();}
+	if (CurrSim==24) { Int_Test6monthsBp3();}
+	if (CurrSim==25) { Int_Test6monthsMax();}
 
-if (CurrSim==22) { Int_Test6monthsBp1();}
-if (CurrSim==23) { Int_Test6monthsBp2();}
-if (CurrSim==24) { Int_Test6monthsBp3();}
-if (CurrSim==25) { Int_Test6monthsMax();}
-if (CurrSim==26) { Int_Test10weeksBm2();}
-if (CurrSim==27) { Int_Test10weeksBm1();}
+	// Test 10 weeks
+	if (CurrSim==26) { Int_Test10weeksBm2();}
+	if (CurrSim==27) { Int_Test10weeksBm1();}
+	if (CurrSim==28) { Int_Test10weeksBp1();}
+	if (CurrSim==29) { Int_Test10weeksBp2();}
+	if (CurrSim==30) { Int_Test10weeksBp3();}
+	if (CurrSim==31) { Int_Test10weeksMax();}
 
-if (CurrSim==28) { Int_Test10weeksBp1();}
-if (CurrSim==29) { Int_Test10weeksBp2();}
-if (CurrSim==30) { Int_Test10weeksBp3();}
-if (CurrSim==31) { Int_Test10weeksMax();}
-if (CurrSim==32) { Int_OralPrepBm2();}
-if (CurrSim==33) { Int_OralPrepBm1();}
+	// Oral PrEP
+	if (CurrSim==32) { Int_OralPrepBm2();}
+	if (CurrSim==33) { Int_OralPrepBm1();}
+	if (CurrSim==34) { Int_OralPrepBp1();}
+	if (CurrSim==35) { Int_OralPrepBp2();}
+	if (CurrSim==36) { Int_OralPrepBp3();}
+	if (CurrSim==37) { Int_OralPrepMax();}
 
-if (CurrSim==34) { Int_OralPrepBp1();}
-if (CurrSim==35) { Int_OralPrepBp2();}
-if (CurrSim==36) { Int_OralPrepBp3();}
-if (CurrSim==37) { Int_OralPrepMax();}
-if (CurrSim==38) { Int_OralPrepPWIDBm2();}
-if (CurrSim==39) { Int_OralPrepPWIDBm1();}
+	// Oral PrEP PWID
+	if (CurrSim==38) { Int_OralPrepPWIDBm2();}
+	if (CurrSim==39) { Int_OralPrepPWIDBm1();}
+	if (CurrSim==40) { Int_OralPrepPWIDBp1();}
+	if (CurrSim==41) { Int_OralPrepPWIDBp2();}
+	if (CurrSim==42) { Int_OralPrepPWIDBp3();}
+	if (CurrSim==43) { Int_OralPrepPWIDMax();}
 
-if (CurrSim==40) { Int_OralPrepPWIDBp1();}
-if (CurrSim==41) { Int_OralPrepPWIDBp2();}
-if (CurrSim==42) { Int_OralPrepPWIDBp3();}
-if (CurrSim==43) { Int_OralPrepPWIDMax();}
-if (CurrSim==44) { Int_LENndohBm2();}
-if (CurrSim==45) { Int_LENndohBm1();}
+	// LEN (NDoH)
+	if (CurrSim==44) { Int_LENndohBm2();}
+	if (CurrSim==45) { Int_LENndohBm1();}
+	if (CurrSim==46) { Int_LENndohBp1();}
+	if (CurrSim==47) { Int_LENndohBp2();}
+	if (CurrSim==48) { Int_LENndohBp3();}
+	if (CurrSim==49) { Int_LENndohMax();}
 
-if (CurrSim==46) { Int_LENndohBp1();}
-if (CurrSim==47) { Int_LENndohBp2();}
-if (CurrSim==48) { Int_LENndohBp3();}
-if (CurrSim==49) { Int_LENndohMax();}
-if (CurrSim==50) { Int_LENPWIDndohBm2();}
-if (CurrSim==51) { Int_LENPWIDndohBm1();}
+	// LEN PWID (NDoH)
+	if (CurrSim==50) { Int_LENPWIDndohBm2();}
+	if (CurrSim==51) { Int_LENPWIDndohBm1();}
+	if (CurrSim==52) { Int_LENPWIDndohBp1();}
+	if (CurrSim==53) { Int_LENPWIDndohBp2();}
+	if (CurrSim==54) { Int_LENPWIDndohBp3();}
+	if (CurrSim==55) { Int_LENPWIDndohMax();}
 
-if (CurrSim==52) { Int_LENPWIDndohBp1();}
-if (CurrSim==53) { Int_LENPWIDndohBp2();}
-if (CurrSim==54) { Int_LENPWIDndohBp3();}
-if (CurrSim==55) { Int_LENPWIDndohMax();}
+	// Adolescent testing
+	if (CurrSim==56) { Int_TestAdolBp1();}
+	if (CurrSim==57) { Int_TestAdolBp2();}
+	if (CurrSim==58) { Int_TestAdolBp3();}
+	if (CurrSim==59) { Int_TestAdolMax();}
 
+	// HCT
+	if (CurrSim==60) { Int_HCTBm2();}
+	if (CurrSim==61) { Int_HCTBm1();}
+	if (CurrSim==62) { Int_HCTBp1();}
+	if (CurrSim==63) { Int_HCTBp2();}
+	if (CurrSim==64) { Int_HCTBp3();}
+	if (CurrSim==65) { Int_HCTMax();}
 
+	// Universal ART
+	if (CurrSim==66) { Int_ARTuniversalBm2();}
+	if (CurrSim==67) { Int_ARTuniversalBm1();}
+	if (CurrSim==68) { Int_ARTuniversalBp1();}
+	if (CurrSim==69) { Int_ARTuniversalBp2();}
+	if (CurrSim==70) { Int_ARTuniversalBp3();}
+	if (CurrSim==71) { Int_ARTuniversalBp4();}
+	if (CurrSim==72) { Int_ARTuniversalBp5();}
+	if (CurrSim==73) { Int_ARTuniversalBp6();}
+	if (CurrSim==74) { Int_ARTuniversalMax();}
 
-if (CurrSim==56) { Int_TestAdolBp1();}
-if (CurrSim==57) { Int_TestAdolBp2();}
-if (CurrSim==58) { Int_TestAdolBp3();}
-if (CurrSim==59) { Int_TestAdolMax();}
-if (CurrSim==60) { Int_HCTBm2();}
-if (CurrSim==61) { Int_HCTBm1();}
+	// Self-test pack
+	if (CurrSim==75) { Int_STpackBp1();}
+	if (CurrSim==76) { Int_STpackBp2();}
+	if (CurrSim==77) { Int_STpackBp3();}
+	if (CurrSim==78) { Int_STpackMax();}
 
-if (CurrSim==62) { Int_HCTBp1();}
-if (CurrSim==63) { Int_HCTBp2();}
-if (CurrSim==64) { Int_HCTBp3();}
-if (CurrSim==65) { Int_HCTMax();}
-if (CurrSim==66) { Int_ARTuniversalBm2();}
-if (CurrSim==67) { Int_ARTuniversalBm1();}
+	// Test 18 months
+	if (CurrSim==79) { Int_Test18monthsBm2();}
+	if (CurrSim==80) { Int_Test18monthsBm1();}
+	if (CurrSim==81) { Int_Test18monthsBp1();}
+	if (CurrSim==82) { Int_Test18monthsBp2();}
+	if (CurrSim==83) { Int_Test18monthsBp3();}
+	if (CurrSim==84) { Int_Test18monthsMax();}
 
-if (CurrSim==68) { Int_ARTuniversalBp1();}
-if (CurrSim==69) { Int_ARTuniversalBp2();}
-if (CurrSim==70) { Int_ARTuniversalBp3();}
-if (CurrSim==71) { Int_ARTuniversalBp4();}
-if (CurrSim==72) { Int_ARTuniversalBp5();}
-if (CurrSim==73) { Int_ARTuniversalBp6();}
-if (CurrSim==74) { Int_ARTuniversalMax();}
+// ======================= TB interventions =======================
+	// Only from 2026 onward (CurrYear is the year BEFORE the one about to be simulated)
+	if (CurrYear >= 2026) {
 
-if (CurrSim==75) { Int_STpackBp1();}
-if (CurrSim==76) { Int_STpackBp2();}
-if (CurrSim==77) { Int_STpackBp3();}
-if (CurrSim==78) { Int_STpackMax();}
-if (CurrSim==79) { Int_Test18monthsBm2();}
-if (CurrSim==80) { Int_Test18monthsBm1();}
+		int yr;                                        // 0 = 2026, 1 = 2027, 2 = 2028+
+		if (CurrYear == 2026)      yr = 0;             // CurrYear is the year BEFORE the one about to be simulated
+		else if (CurrYear == 2027) yr = 1;
+		else yr = 2;
 
-if (CurrSim==81) { Int_Test18monthsBp1();}
-if (CurrSim==82) { Int_Test18monthsBp2();}
-if (CurrSim==83) { Int_Test18monthsBp3();}
-if (CurrSim==84) { Int_Test18monthsMax();}
+		// coverage tables from GoogleDoc [year][level 0..4]; level 0 = baseline, 1..3 = B+1..B+3, 4 = Max
+		static const double tpt3HP[3][5]   = { {0.2,0.25833,0.31667,0.375,0.43333}, {0.2,0.31667,0.43333,0.55,0.66667}, {0.2,0.375,0.55,0.725,0.9} };
+		static const double tptMult[3][5]  = { {1,1.1475,1.295,1.4425,1.59}, {1,1.295,1.59,1.885,2.18}, {1,1.4425,1.885,2.3275,2.77} };
+		static const double hhScr[3][5]    = { {0.48,0.51375,0.5475,0.58125,0.615}, {0.48,0.5475,0.615,0.6825,0.75}, {0.48,0.58125,0.6825,0.78375,0.885} };
+		static const double d2dSym[3][5]   = { {0.02,0.04872,0.07743,0.10615,0.13487}, {0.02,0.07743,0.13487,0.1923,0.24973}, {0.02,0.10615,0.1923,0.27845,0.3646} };
+		static const double dcxrRate[3][5] = { {0.005,0.00533,0.00567,0.006,0.00633}, {0.005,0.00567,0.00633,0.007,0.00767}, {0.005,0.006,0.007,0.008,0.009} };
+		static const double dcxrProp[3][5] = { {0.0097,0.01052,0.01133,0.01215,0.01297}, {0.0097,0.01133,0.01297,0.0146,0.01623}, {0.0097,0.01215,0.0146,0.01705,0.0195} };
+		static const double plD2D[3][5]    = { {0,0.01519,0.03038,0.04557,0.06076}, {0,0.03038,0.06076,0.09115,0.12153}, {0,0.04557,0.09115,0.13672,0.18229} };
+		static const double tuttHH[3][5]   = { {0.29,0.30517,0.32033,0.3355,0.35067}, {0.29,0.32033,0.35067,0.381,0.41133}, {0.29,0.3355,0.381,0.4265,0.472} };
+		static const double tuttPrev[3][5] = { {0.29,0.30394,0.31788,0.33182,0.34577}, {0.29,0.31788,0.34577,0.37365,0.40153}, {0.29,0.33182,0.37365,0.41547,0.4573} };
+		static const double tuttART[3][5]  = { {0.41,0.4275,0.445,0.4625,0.48}, {0.41,0.445,0.48,0.515,0.55}, {0.41,0.4625,0.515,0.5675,0.62} };
+		static const double cult[3][5]     = { {1.01,1.10364,1.19728,1.29093,1.38457}, {1.01,1.19728,1.38457,1.57185,1.75913}, {1.01,1.29093,1.57185,1.85278,2.1337} };
+		static const double phcMult[3][5]  = { {1.12,1.13083,1.14167,1.1525,1.16333}, {1.12,1.14167,1.16333,1.185,1.20667}, {1.12,1.1525,1.185,1.2175,1.25} };
+		static const double iltfu[3][5]    = { {0.18,0.17333,0.16667,0.16,0.15333}, {0.18,0.16667,0.15333,0.14,0.12667}, {0.18,0.16,0.14,0.12,0.1} };
+		const double D2D_BASE = 0.02;  // RateD2Dscreen baseline
+		const double PHC_BASE = 1.12;  // set to 1.0 if the model's own TBsymptomScreened does NOT already include the 1.12 baseline
 
-}
-*/
 	
+
+					
+		// TPT PLHIV
+		if (CurrSim==85) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][1]; if (tpt3HP[yr][1] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][1]; } }
+		if (CurrSim==86) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][2]; if (tpt3HP[yr][2] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][2]; } }
+		if (CurrSim==87) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][3]; if (tpt3HP[yr][3] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][3]; } }
+		if (CurrSim==88) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][4]; if (tpt3HP[yr][4] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][4]; } }
+
+
+
+		// TPT household contacts
+		if (CurrSim==89) { for (int i = 35; i < 86; i++) { if (tpt3HP[yr][1] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][1]; PropnHHcontactScreened[i] = hhScr[yr][1]; PropnHHcontactTPT[i] = 1.0; } }
+		if (CurrSim==90) { for (int i = 35; i < 86; i++) { if (tpt3HP[yr][2] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][2]; PropnHHcontactScreened[i] = hhScr[yr][2]; PropnHHcontactTPT[i] = 1.0; } }
+		if (CurrSim==91) { for (int i = 35; i < 86; i++) { if (tpt3HP[yr][3] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][3]; PropnHHcontactScreened[i] = hhScr[yr][3]; PropnHHcontactTPT[i] = 1.0; } }
+		if (CurrSim==92) { for (int i = 35; i < 86; i++) { if (tpt3HP[yr][4] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][4]; PropnHHcontactScreened[i] = hhScr[yr][4]; PropnHHcontactTPT[i] = 1.0; } }
+
+		// Symptom screening household contacts
+		if (CurrSim==93) { for (int i = 35; i < 86; i++) { PropnHHcontactScreened[i] = hhScr[yr][1]; } }
+		if (CurrSim==94) { for (int i = 35; i < 86; i++) { PropnHHcontactScreened[i] = hhScr[yr][2]; } }
+		if (CurrSim==95) { for (int i = 35; i < 86; i++) { PropnHHcontactScreened[i] = hhScr[yr][3]; } }
+		if (CurrSim==96) { for (int i = 35; i < 86; i++) { PropnHHcontactScreened[i] = hhScr[yr][4]; } }
+
+		// Symptom screening door-to-door
+		if (CurrSim==97)  { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = d2dSym[yr][1]; } }
+		if (CurrSim==98)  { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = d2dSym[yr][2]; } }
+		if (CurrSim==99)  { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = d2dSym[yr][3]; } }
+		if (CurrSim==100) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = d2dSym[yr][4]; } }
+
+		// dCXR screening door-to-door (sheet baseline for the rate is 0.005)
+		if (CurrSim==101) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = D2D_BASE * dcxrRate[yr][1] / 0.005; PropnD2DdCXR[i] = dcxrProp[yr][1]; } }
+		if (CurrSim==102) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = D2D_BASE * dcxrRate[yr][2] / 0.005; PropnD2DdCXR[i] = dcxrProp[yr][2]; } }
+		if (CurrSim==103) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = D2D_BASE * dcxrRate[yr][3] / 0.005; PropnD2DdCXR[i] = dcxrProp[yr][3]; } }
+		if (CurrSim==104) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = D2D_BASE * dcxrRate[yr][4] / 0.005; PropnD2DdCXR[i] = dcxrProp[yr][4]; } }
+
+		// PlusLife testing door-to-door (never below the D2D baseline)
+		if (CurrSim==105) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = (plD2D[yr][1] > D2D_BASE) ? plD2D[yr][1] : D2D_BASE; } }
+		if (CurrSim==106) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = (plD2D[yr][2] > D2D_BASE) ? plD2D[yr][2] : D2D_BASE; } }
+		if (CurrSim==107) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = (plD2D[yr][3] > D2D_BASE) ? plD2D[yr][3] : D2D_BASE; } }
+		if (CurrSim==108) { for (int i = 35; i < 86; i++) { RateD2Dscreen[i] = (plD2D[yr][4] > D2D_BASE) ? plD2D[yr][4] : D2D_BASE; } }
+		// PlusLife D2D uses tongue-swab testing; TongueSwabDetected is otherwise only computed in ReadAllFiles
+		if (CurrSim >= 105 && CurrSim <= 108) {
+			TongueSwabTested = 1.0;
+			for (int ii = 0; ii < 2; ii++) {
+				TongueSwabDetected[ii] = (1.0 - AbleSputum[ii]) * TongueSwabTested * TongueSwabRelSe[ii] /
+					(AbleSputum[ii] + (1.0 - AbleSputum[ii]) * TongueSwabTested * TongueSwabRelSe[ii]);
+			}
+		}
+
+		// PlusLife testing at PHC (same multiplier as Xpert PHC, costed as PlusLife)
+		if (CurrSim==109) { PlusLifePHC = 1; TBscreenMult = phcMult[yr][1] / PHC_BASE; }
+		if (CurrSim==110) { PlusLifePHC = 1; TBscreenMult = phcMult[yr][2] / PHC_BASE; }
+		if (CurrSim==111) { PlusLifePHC = 1; TBscreenMult = phcMult[yr][3] / PHC_BASE; }
+		if (CurrSim==112) { PlusLifePHC = 1; TBscreenMult = phcMult[yr][4] / PHC_BASE; }
+
+		// Xpert testing at PHC
+		if (CurrSim==113) { TBscreenMult = phcMult[yr][1] / PHC_BASE; }
+		if (CurrSim==114) { TBscreenMult = phcMult[yr][2] / PHC_BASE; }
+		if (CurrSim==115) { TBscreenMult = phcMult[yr][3] / PHC_BASE; }
+		if (CurrSim==116) { TBscreenMult = phcMult[yr][4] / PHC_BASE; }
+
+		// TUTT household contacts
+		if (CurrSim==117) { for (int i = 35; i < 86; i++) { PropnHHcontactTUTT[i] = tuttHH[yr][1]; PropnHHcontactScreened[i] = 1.0; } }
+		if (CurrSim==118) { for (int i = 35; i < 86; i++) { PropnHHcontactTUTT[i] = tuttHH[yr][2]; PropnHHcontactScreened[i] = 1.0; } }
+		if (CurrSim==119) { for (int i = 35; i < 86; i++) { PropnHHcontactTUTT[i] = tuttHH[yr][3]; PropnHHcontactScreened[i] = 1.0; } }
+		if (CurrSim==120) { for (int i = 35; i < 86; i++) { PropnHHcontactTUTT[i] = tuttHH[yr][4]; PropnHHcontactScreened[i] = 1.0; } }
+
+		// TUTT previous TB
+		if (CurrSim==121) { for (int i = 35; i < 86; i++) { RatePrevTBscreened[i] = tuttPrev[yr][1]; PropnPrevTB_TUTT[i] = 1.0; } }
+		if (CurrSim==122) { for (int i = 35; i < 86; i++) { RatePrevTBscreened[i] = tuttPrev[yr][2]; PropnPrevTB_TUTT[i] = 1.0; } }
+		if (CurrSim==123) { for (int i = 35; i < 86; i++) { RatePrevTBscreened[i] = tuttPrev[yr][3]; PropnPrevTB_TUTT[i] = 1.0; } }
+		if (CurrSim==124) { for (int i = 35; i < 86; i++) { RatePrevTBscreened[i] = tuttPrev[yr][4]; PropnPrevTB_TUTT[i] = 1.0; } }
+
+		// TUTT PLHIV
+		if (CurrSim==125) { for (int i = 35; i < 86; i++) { RateART_TBscreened[i] = tuttART[yr][1]; PropnART_TB_TUTT[i] = 1.0; } }
+		if (CurrSim==126) { for (int i = 35; i < 86; i++) { RateART_TBscreened[i] = tuttART[yr][2]; PropnART_TB_TUTT[i] = 1.0; } }
+		if (CurrSim==127) { for (int i = 35; i < 86; i++) { RateART_TBscreened[i] = tuttART[yr][3]; PropnART_TB_TUTT[i] = 1.0; } }
+		if (CurrSim==128) { for (int i = 35; i < 86; i++) { RateART_TBscreened[i] = tuttART[yr][4]; PropnART_TB_TUTT[i] = 1.0; } }
+
+
+		// Culture for Xpert-negative PLHIV (relative to the 1.01 baseline; baseline value restored in SetTBscenario)
+		if (CurrSim==129) { for (int i = 35; i < 86; i++) { CultureConfirmXpNeg[i][1] = XpNegBase[i][1] * cult[yr][1] / 1.01; } }
+		if (CurrSim==130) { for (int i = 35; i < 86; i++) { CultureConfirmXpNeg[i][1] = XpNegBase[i][1] * cult[yr][2] / 1.01; } }
+		if (CurrSim==131) { for (int i = 35; i < 86; i++) { CultureConfirmXpNeg[i][1] = XpNegBase[i][1] * cult[yr][3] / 1.01; } }
+		if (CurrSim==132) { for (int i = 35; i < 86; i++) { CultureConfirmXpNeg[i][1] = XpNegBase[i][1] * cult[yr][4] / 1.01; } }
+
+
+		// Initial loss to follow-up (relative to the 0.18 sheet baseline; baseline value restored in SetTBscenario)
+		if (CurrSim==133) { ILTFU_indi = 1; InitialLTFU[1] = ILTFU1base * iltfu[yr][1] / 0.18;; }
+		if (CurrSim==134) { ILTFU_indi = 1; InitialLTFU[1] = ILTFU1base * iltfu[yr][2] / 0.18;; }
+		if (CurrSim==135) { ILTFU_indi = 1; InitialLTFU[1] = ILTFU1base * iltfu[yr][3] / 0.18;; }
+		if (CurrSim==136) { ILTFU_indi = 1; InitialLTFU[1] = ILTFU1base * iltfu[yr][4] / 0.18;; }
+
+					
+		}
+}
+
+
+
+
+
 
 
 	/*

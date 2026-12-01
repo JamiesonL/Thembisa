@@ -1484,7 +1484,7 @@ double RandPrior[MCMCdim]; ///< Random numbers used to sample from prior in curr
 double Cholesky1[MCMCdim][MCMCdim];
 double Covariance[MCMCdim][MCMCdim]; ///< The covariance matrix for the MCMC parameters
 const int InitSample = 10000;
-const int ResampleSize = 2; 
+const int ResampleSize = 2; //136 for HIV/TB IC
 int SampleID[ResampleSize];
 int CurrSim;
 double temp[ResampleSize][41]; ///< Previously local to the SampleInput function in OutputArray class
@@ -3541,3 +3541,8 @@ int fsw_curr;
 double parmSETFSWyear[2][fswnum]; //to parmaterize FSW LEN by year (2026 and 2027) for each target for fsw
 
 double VLsuppOR = 1;
+
+
+// baseline snapshots shared by SetTBscenario() and the TB blocks in SimInvestmentCase()
+static double XpNegBase[86][2];
+static double ILTFU1base = 0.0;
