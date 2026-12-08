@@ -14937,8 +14937,13 @@ void GetPrEPrateFSW()
 		NewPrEPrateFSW.out[CurrSim - 1][iy] = CurrPrEPrateFSW; 
 		NewCABLArateFSW.out[CurrSim - 1][iy] = CurrCABLArateFSW;
 		if (PrEPeligFSW > 0.0){
-			PrEPcoverageFSW.out[CurrSim - 1][iy] = (FSWonPrEP.out[CurrSim - 1][iy] + FSWonCABLA.out[CurrSim - 1][iy]) / 
-				(PrEPeligFSW + FSWonPrEP.out[CurrSim - 1][iy] + FSWonCABLA.out[CurrSim - 1][iy]);
+			//PrEPcoverageFSW.out[CurrSim - 1][iy] = (FSWonPrEP.out[CurrSim - 1][iy] + FSWonCABLA.out[CurrSim - 1][iy]) / 
+			//	(PrEPeligFSW + FSWonPrEP.out[CurrSim - 1][iy] + FSWonCABLA.out[CurrSim - 1][iy]);
+
+			PrEPcoverageFSW.out[CurrSim - 1][iy] = (FSWonPrEP.out[CurrSim - 1][iy]) / 
+				(PrEPeligFSW + FSWonPrEP.out[CurrSim - 1][iy] + FSWonCABLA.out[CurrSim - 1][iy]); //only oral PrEP
+			CABLAcoverageFSW.out[CurrSim - 1][iy] = (FSWonCABLA.out[CurrSim - 1][iy]) /
+				(PrEPeligFSW + FSWonPrEP.out[CurrSim - 1][iy] + FSWonCABLA.out[CurrSim - 1][iy]); 
 		}
 		tempMSM = 0.0;
 		for (ia = 0; ia < 81; ia++){ 
@@ -14946,8 +14951,14 @@ void GetPrEPrateFSW()
 				(1.0 - exp(-PartnerAcqM[ia] * RRpartnerLow[0]));
 		}
 		if (tempMSM > 0.0){
-			PrEPcoverageMSM.out[CurrSim - 1][iy] = (MSMonPrEP.out[CurrSim - 1][iy] + MSMonCABLA.out[CurrSim - 1][iy]) / 
-				(tempMSM + MSMonPrEP.out[CurrSim - 1][iy] + MSMonCABLA.out[CurrSim - 1][iy]);
+			//PrEPcoverageMSM.out[CurrSim - 1][iy] = (MSMonPrEP.out[CurrSim - 1][iy] + MSMonCABLA.out[CurrSim - 1][iy]) / 
+			//	(tempMSM + MSMonPrEP.out[CurrSim - 1][iy] + MSMonCABLA.out[CurrSim - 1][iy]);
+
+			PrEPcoverageMSM.out[CurrSim - 1][iy] = (MSMonPrEP.out[CurrSim - 1][iy]) / 
+				(tempMSM + MSMonPrEP.out[CurrSim - 1][iy] + MSMonCABLA.out[CurrSim - 1][iy]); //only oral PrEP
+
+			CABLAcoverageMSM.out[CurrSim - 1][iy] = (MSMonCABLA.out[CurrSim - 1][iy]) /
+				(tempMSM + MSMonPrEP.out[CurrSim - 1][iy] + MSMonCABLA.out[CurrSim - 1][iy]); 
 		}
 		if (PrEPeligPWID > 0.0) {
 			PrEPcoveragePWID.out[CurrSim - 1][iy] = (PWIDonPrEP.out[CurrSim - 1][iy] + PWIDonCABLA.out[CurrSim - 1][iy]) /
@@ -14959,16 +14970,27 @@ void GetPrEPrateFSW()
 				(1.0 - exp(-PartnerAcqF[ia] * PartnerRate20F * RRpartnerLow[1]));
 		}
 		if (temp > 0.0){
-			PrEPcoverageAGYW.out[CurrSim - 1][iy] = (AGYWonPrEP.out[CurrSim - 1][iy] + AGYWonCABLA.out[CurrSim - 1][iy]) / 
-				(temp + AGYWonPrEP.out[CurrSim - 1][iy] + AGYWonCABLA.out[CurrSim - 1][iy]);
+			//PrEPcoverageAGYW.out[CurrSim - 1][iy] = (AGYWonPrEP.out[CurrSim - 1][iy] + AGYWonCABLA.out[CurrSim - 1][iy]) / 
+			//	(temp + AGYWonPrEP.out[CurrSim - 1][iy] + AGYWonCABLA.out[CurrSim - 1][iy]);
+
+			PrEPcoverageAGYW.out[CurrSim - 1][iy] = (AGYWonPrEP.out[CurrSim - 1][iy]) / 
+				(temp + AGYWonPrEP.out[CurrSim - 1][iy] + AGYWonCABLA.out[CurrSim - 1][iy]); 
+			CABLAcoverageAGYW.out[CurrSim - 1][iy] = (AGYWonCABLA.out[CurrSim - 1][iy]) /
+				(temp + AGYWonPrEP.out[CurrSim - 1][iy] + AGYWonCABLA.out[CurrSim - 1][iy]); 
 		}
 		for (ia = 15; ia < 81; ia++){ 
 			temp += PrEPeligOther[ia][0][1] * (1.0 - exp(-PartnerAcqF[ia] * PartnerRate20F)) + PrEPeligOther[ia][1][1] *
 				(1.0 - exp(-PartnerAcqF[ia] * PartnerRate20F * RRpartnerLow[1]));
 		}
 		if (PrEPeligFSW > 0.0){
-			PrEPcoverageAllF.out[CurrSim - 1][iy] = (WomenOnPrEP.out[CurrSim - 1][iy] + WomenOnCABLA.out[CurrSim - 1][iy]) / 
-				(temp + PrEPeligFSW + WomenOnPrEP.out[CurrSim - 1][iy] + WomenOnCABLA.out[CurrSim - 1][iy]);
+			//PrEPcoverageAllF.out[CurrSim - 1][iy] = (WomenOnPrEP.out[CurrSim - 1][iy] + WomenOnCABLA.out[CurrSim - 1][iy]) / 
+			//	(temp + PrEPeligFSW + WomenOnPrEP.out[CurrSim - 1][iy] + WomenOnCABLA.out[CurrSim - 1][iy]);
+
+			PrEPcoverageAllF.out[CurrSim - 1][iy] = (WomenOnPrEP.out[CurrSim - 1][iy]) / 
+				(temp + PrEPeligFSW + WomenOnPrEP.out[CurrSim - 1][iy] + WomenOnCABLA.out[CurrSim - 1][iy]);  
+			CABLAcoverageAllF.out[CurrSim - 1][iy] = (WomenOnCABLA.out[CurrSim - 1][iy]) /
+				(temp + PrEPeligFSW + WomenOnPrEP.out[CurrSim - 1][iy] + WomenOnCABLA.out[CurrSim - 1][iy]);  
+
 		}
 		temp2 = 0.0;
 		for (ia = 0; ia < 81; ia++){ 
@@ -14976,8 +14998,13 @@ void GetPrEPrateFSW()
 				exp(-PartnerAcqM[ia] * RRpartnerLow[0]));
 		}
 		if (tempMSM > 0.0){
-			PrEPcoverageAllM.out[CurrSim - 1][iy] = (MenOnPrEP.out[CurrSim - 1][iy] + MenOnCABLA.out[CurrSim - 1][iy]) / 
-				(temp2 + tempMSM + MenOnPrEP.out[CurrSim - 1][iy] + MenOnCABLA.out[CurrSim - 1][iy]);
+			//PrEPcoverageAllM.out[CurrSim - 1][iy] = (MenOnPrEP.out[CurrSim - 1][iy] + MenOnCABLA.out[CurrSim - 1][iy]) / 
+			//	(temp2 + tempMSM + MenOnPrEP.out[CurrSim - 1][iy] + MenOnCABLA.out[CurrSim - 1][iy]);
+
+			PrEPcoverageAllM.out[CurrSim - 1][iy] = (MenOnPrEP.out[CurrSim - 1][iy]) / 
+				(temp2 + tempMSM + MenOnPrEP.out[CurrSim - 1][iy] + MenOnCABLA.out[CurrSim - 1][iy]);  //LJ modified, only oral PrEP
+			CABLAcoverageAllM.out[CurrSim - 1][iy] = (MenOnCABLA.out[CurrSim - 1][iy]) /
+				(temp2 + tempMSM + MenOnPrEP.out[CurrSim - 1][iy] + MenOnCABLA.out[CurrSim - 1][iy]); 
 		}
 		if (PrEPeligFSW > 0.0){
 			PrEPcoverageAll.out[CurrSim - 1][iy] = (WomenOnPrEP.out[CurrSim - 1][iy] + MenOnPrEP.out[CurrSim - 1][iy] +
@@ -26743,12 +26770,11 @@ void SetTBscenario()
 
 
 //Code for Steve- baseline and FM values
-/*
- 
+/* 
 void SimInvestmentCase() {
 	SetSQ();
 
-	if (TBinclude == 1){SetTBscenario();}
+	if (IncludeTB == 1){SetTBscenario();}
 
 	if (CurrSim==2){
 
@@ -26817,12 +26843,90 @@ void SimInvestmentCase() {
 }
 */
 
-
-
 /*
 
 void SimInvestmentCase() {
 	SetSQ();
+
+	if (IncludeTB == 1){SetTBscenario();}
+
+	if (CurrSim==2){
+
+		//HIV interventions
+		Int_ARTuniversalMax(); 
+		Int_CondomSupplyMax();
+		Int_MMCMax();
+		Int_OralPrepMax();
+		Int_LENndohMax();
+		Int_TestAdolMax();
+		Int_HCTMax();
+		Int_STpackMax();
+		PropMessaging = 0.95;
+		PropWithPOCVL = 0.2;
+		prop_peernav = 0.95;
+
+
+		//TB interventions
+		// ---- from GoogleDoc coverage tables [year][level 0..4], level 0 = baseline, level 4 = max -------------
+		// TPT PLHIV
+		static const double tpt3HP[3][5]    = { {0.2,0.25833,0.31667,0.375,0.43333}, {0.2,0.31667,0.43333,0.55,0.66667}, {0.2,0.375,0.55,0.725,0.9} };
+		static const double tptMult[3][5]   = { {1,1.1475,1.295,1.4425,1.59}, {1,1.295,1.59,1.885,2.18}, {1,1.4425,1.885,2.3275,2.77} };
+		// TPT HH (uses tpt3HP above)
+		static const double hhScr[3][5]     = { {0.48,0.51375,0.5475,0.58125,0.615}, {0.48,0.5475,0.615,0.6825,0.75}, {0.48,0.58125,0.6825,0.78375,0.885} };
+		//D2D symptom screen
+		static const double d2dSym[3][5]    = { {0.02,0.04872,0.07743,0.10615,0.13487}, {0.02,0.07743,0.13487,0.1923,0.24973}, {0.02,0.10615,0.1923,0.27845,0.3646} };	
+		// TUTT HH
+		static const double tuttHH[3][5]    = { {0.29,0.30517,0.32033,0.3355,0.35067}, {0.29,0.32033,0.35067,0.381,0.41133}, {0.29,0.3355,0.381,0.4265,0.472} };
+		// TUTT previous TB
+		static const double tuttPrev[3][5]  = { {0.29,0.30394,0.31788,0.33182,0.34577}, {0.29,0.31788,0.34577,0.37365,0.40153}, {0.29,0.33182,0.37365,0.41547,0.4573} };
+		// TUTT PLHIV
+		static const double tuttART[3][5]   = { {0.41,0.4275,0.445,0.4625,0.48}, {0.41,0.445,0.48,0.515,0.55}, {0.41,0.4625,0.515,0.5675,0.62} };	
+		// PHC Xpert: multiplier on TBsymptomScreened (identical tables on both sheets; baseline 1.12)
+		static const double phcMult[3][5]   = { {1.12,1.13083,1.14167,1.1525,1.16333}, {1.12,1.14167,1.16333,1.185,1.20667}, {1.12,1.1525,1.185,1.2175,1.25} };
+		const double PHC_BASE = 1.12;                  // set to 1.0 if the model's own TBsymptomScreened does NOT already include the 1.12 baseline to reach ~3mil xperts
+
+		
+		for (int i = ICstart; i < 86; i++) {
+			int lvl=4, yr=2;
+			// TPT_PLHIV
+			TPTfraction3HP[i] = tpt3HP[yr][lvl];
+			BaseIPTuptake[i]  = IPTuptakeUlt * tptMult[yr][lvl];
+
+			// Symptom_Screening_HH
+			PropnHHcontactScreened[i] = hhScr[yr][lvl];
+
+			// Symptom_Screening_D2D
+			RateD2Dscreen[i] = d2dSym[yr][lvl];
+
+			// Xpert_testing_PHC:    same multiplier (tables are identical); differs only in which test is costed
+			TBscreenMult = phcMult[yr][lvl] / PHC_BASE;
+
+			// TUTT_HH
+			PropnHHcontactTUTT[i]     = tuttHH[yr][lvl];
+			PropnHHcontactScreened[i] = 1.0;
+
+			// TUTT_PrevTB
+			RatePrevTBscreened[i] = tuttPrev[yr][lvl];
+			PropnPrevTB_TUTT[i]   = 1.0;
+
+			// TUTT_PLHIV
+			RateART_TBscreened[i] = tuttART[yr][lvl];
+			PropnART_TB_TUTT[i]   = 1.0;
+		}
+	}	
+}
+
+
+
+*/
+
+
+
+
+
+void SimInvestmentCase() {
+	SetSQ();
+
 		//TB interventions
 	//if (CurrYear == 2025) { cout << "TB scenario " << CurrSim << " active" << endl; }
 	if (IncludeTB == 1) { SetTBscenario(); }  
@@ -26841,7 +26945,7 @@ void SimInvestmentCase() {
 		
 		CABLAeligMSM[i]=0.0;
 		CABLAeligAGYW[i]=0.0;	
-		RR_CABLAstartPWID[i]=0.0;			-
+		RR_CABLAstartPWID[i]=0.0;			
 		CABLAeligOtherG[i][1] = 0; //other women	
 		CABLAeligOtherG[i][0] = 0; //other women	
 	}
@@ -27247,6 +27351,14 @@ void SimInvestmentCase() {
     		if (idx > 21) {idx = 21;  }        
     		UltCABLArateFSW = tempLEN[idx];
 		}
+
+		for (int i = 2029-1985; i < 86; i++) {			
+			CABLAeligMSM[i]=1.0;
+			CABLAeligAGYW[i]=1.0;	
+			RR_CABLAstartPWID[i]=0.15;		
+			CABLAeligOtherG[i][1] = 0.02; //other women	
+			CABLAeligOtherG[i][0] = 0.02; //other women	
+		}
 	}
 
 	//ART slow, LEN 2m scale up - and VLS95
@@ -27295,7 +27407,7 @@ void SimInvestmentCase() {
 			if (i == 2) { RR_ARTinit[i] = 3.04; }	
 			if (i == 3) { RR_ARTinit[i] = 3.72; }	
 			if (i == 4) { RR_ARTinit[i] = 4.4; }	
-			if (i == 5) { RR_*ARTinit[i] = 5.08; }	
+			if (i == 5) { RR_ARTinit[i] = 5.08; }	
 			if (i == 6) { RR_ARTinit[i] = 5.76; }	
 			if (i == 7) { RR_ARTinit[i] = 6.44; }	
 			if (i == 8) { RR_ARTinit[i] = 7.12; }	
@@ -27408,11 +27520,11 @@ void SimInvestmentCase() {
 	}
 }
 
-*/
 
 
 
 
+/*
 void SimInvestmentCase() {
 	SetSQ();	
 
@@ -27656,7 +27768,7 @@ void SimInvestmentCase() {
 		}
 }
 
-
+*/
 
 
 
