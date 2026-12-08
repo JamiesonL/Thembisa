@@ -11662,7 +11662,10 @@ void UpdateTBactive(AdultTB* Active, AdultTB* Latent, AdultTB* Treated, AdultTB*
 				NewRxTBscreenD2D[SmPos] += temp1e;
 			}
 			if (ia >= 5 && is >= 5) {
+				// For DALY calcs. to count TB deaths in PLHIV by age and sex
 				TBdeathsAdultHIV[iy] += temp3;
+				if (ig == 0) { TBdeathsAdultHIV_M[iy][ia] += temp3; }
+    			else         { TBdeathsAdultHIV_F[iy][ia] += temp3; }
 			}
 		}
 	}
@@ -11801,7 +11804,10 @@ void UpdateTBtreated(AdultTB* Treated, AdultTB* Treated2, AdultTB* Active1, Adul
 				TBadultMortBy5yr[iy][ia / 5 - 1][ig] += temp1;
 			}
 			if (ia >= 5 && is >= 5) {
+				//For DALY calcs. to count TB deaths in PLHIV by age and sex
 				TBdeathsAdultHIV[iy] += temp1;
+				if (ig == 0) { TBdeathsAdultHIV_M[iy][ia] += temp1; }
+    			else         { TBdeathsAdultHIV_F[iy][ia] += temp1; }
 			}
 			if (FixedUncertainty == 1) { TBmortTreated[ia][ig] += temp1; }
 			if (FixedUncertainty == 1) { NewIPT_TSTpos += temp4b; }
@@ -12400,6 +12406,11 @@ void ResetMonthlyCum()
 		NewIPT_TSTpos = 0.0;
 		NewTPT_HH = 0.0;
 		TBdeathsAdultHIV[CurrYear - StartYear] = 0.0;
+		// For DALY calcs. to count TB deaths in PLHIV by age and sex
+		for (ia = 0; ia < 81; ia++) {
+			TBdeathsAdultHIV_M[CurrYear - StartYear][ia] = 0.0;
+			TBdeathsAdultHIV_F[CurrYear - StartYear][ia] = 0.0;
+		}
 		TBadultMortOnRx[CurrYear - StartYear][0] = 0.0;
 		TBadultMortOnRx[CurrYear - StartYear][1] = 0.0;
 		if (IncludeDR_TB == 1) {
@@ -14686,7 +14697,8 @@ void CalcYLDs()
 		}
 	}
 
-	if (CurrYear == StartYear){
+	// if (CurrYear == StartYear) // comented out to test 
+	if (true){ // DALY calcs. tesing recalculation of disability weights every year, not only in the first year
 		// Initialize DisabilityWeights
 		for (ig = 0; ig < 2; ig++){
 			for (ia = 0; ia < 81; ia++){
@@ -19185,9 +19197,11 @@ void TBresultsAtEndOfYr()
 
 		//MK added
 		AdultYLdisabilityTB.out[CurrSim - 1][iy] = 0.0;
-		AdultYLdisabilityTB.out[CurrSim - 1][iy] += (NewActiveTB_HIVpos.out[CurrSim - 1][iy] * DurTBadultHIVpos.out[CurrSim - 1][iy] * DWHIVpos)
-			+ ((NewActiveTBadult.out[CurrSim - 1][iy] - NewActiveTB_HIVpos.out[CurrSim - 1][iy]) * DurTBadultHIVneg.out[CurrSim - 1][iy] * DWHIVneg);
-		AdultTBDALYs.out[CurrSim - 1][iy] = 0.0;
+		// DALY calcs. HIV-related disability is already in YLD_HIV, so use the TB-only weight for everyone
+			AdultYLdisabilityTB.out[CurrSim - 1][iy] += (NewActiveTB_HIVpos.out[CurrSim - 1][iy] * DurTBadultHIVpos.out[CurrSim - 1][iy] * DWHIVneg)
+    		+ ((NewActiveTBadult.out[CurrSim - 1][iy] - NewActiveTB_HIVpos.out[CurrSim - 1][iy]) * DurTBadultHIVneg.out[CurrSim - 1][iy] * DWHIVneg);
+		
+			AdultTBDALYs.out[CurrSim - 1][iy] = 0.0;
 		//Sum years of life lost and years live with disabilty 
 		AdultTBDALYs.out[CurrSim - 1][iy] += AdultLYlostTB.out[CurrSim - 1][iy] + AdultYLdisabilityTB.out[CurrSim - 1][iy];
 	}
@@ -26617,8 +26631,14 @@ void SetTBscenario()
 	static double TPT3HPbase[86], RatePrevBase[86], PropPrevBase[86], RateARTbase[86], PropARTbase[86];
 	ILTFU_indi = 0;
 
-	if (CurrYear == 2026) {
-		for (int i = 0; i < 86; i++) { for (int ii = 0; ii < 2; ii++) { XpNegBase[i][ii] = CultureConfirmXpNeg[i][ii]; } }
+	//if  (CurrYear == 2026) {
+	static bool tbSnapDone = false;
+	if (!tbSnapDone) { tbSnapDone = true;
+		for (int i = 0; i < 86; i++) { 
+			for (int ii = 0; ii < 2; ii++) { 
+				XpNegBase[i][ii] = CultureConfirmXpNeg[i][ii]; 
+			} 
+		}
 		ILTFU1base = InitialLTFU[1];
 		for (int i = 0; i < 86; i++) {
 			TPT3HPbase[i]   = TPTfraction3HP[i];
@@ -26773,7 +26793,6 @@ void SetTBscenario()
 /* 
 void SimInvestmentCase() {
 	SetSQ();
-
 	if (IncludeTB == 1){SetTBscenario();}
 
 	if (CurrSim==2){
@@ -27662,25 +27681,24 @@ void SimInvestmentCase() {
 		static const double dcxrRate[3][5] = { {0.005,0.00533,0.00567,0.006,0.00633}, {0.005,0.00567,0.00633,0.007,0.00767}, {0.005,0.006,0.007,0.008,0.009} };
 		static const double dcxrProp[3][5] = { {0.0097,0.01052,0.01133,0.01215,0.01297}, {0.0097,0.01133,0.01297,0.0146,0.01623}, {0.0097,0.01215,0.0146,0.01705,0.0195} };
 		static const double plD2D[3][5]    = { {0,0.01519,0.03038,0.04557,0.06076}, {0,0.03038,0.06076,0.09115,0.12153}, {0,0.04557,0.09115,0.13672,0.18229} };
-		static const double tuttHH[3][5]   = { {0.29,0.30517,0.32033,0.3355,0.35067}, {0.29,0.32033,0.35067,0.381,0.41133}, {0.29,0.3355,0.381,0.4265,0.472} };
-		static const double tuttPrev[3][5] = { {0.29,0.30394,0.31788,0.33182,0.34577}, {0.29,0.31788,0.34577,0.37365,0.40153}, {0.29,0.33182,0.37365,0.41547,0.4573} };
-		static const double tuttART[3][5]  = { {0.41,0.4275,0.445,0.4625,0.48}, {0.41,0.445,0.48,0.515,0.55}, {0.41,0.4625,0.515,0.5675,0.62} };
+		//old baseline values 
+		//static const double tuttHH[3][5]   = { {0.29,0.30517,0.32033,0.3355,0.35067}, {0.29,0.32033,0.35067,0.381,0.41133}, {0.29,0.3355,0.381,0.4265,0.472} };
+		//static const double tuttPrev[3][5] = { {0.29,0.30394,0.31788,0.33182,0.34577}, {0.29,0.31788,0.34577,0.37365,0.40153}, {0.29,0.33182,0.37365,0.41547,0.4573} };
+		//static const double tuttART[3][5]  = { {0.41,0.4275,0.445,0.4625,0.48}, {0.41,0.445,0.48,0.515,0.55}, {0.41,0.4625,0.515,0.5675,0.62} };
+		static const double tuttHH[3][5]   = { {0,0.30517,0.32033,0.3355,0.35067}, {0,0.32033,0.35067,0.381,0.41133}, {0,0.3355,0.381,0.4265,0.472} };
+		static const double tuttPrev[3][5] = { {0,0.30394,0.31788,0.33182,0.34577}, {0,0.31788,0.34577,0.37365,0.40153}, {0,0.33182,0.37365,0.41547,0.4573} };
+		static const double tuttART[3][5]  = { {0.22,0.25325,0.2865,0.31975,0.353}, {0.22,0.28675,0.3535,0.42025,0.487}, {0.22,0.32,0.42,0.52,0.62} };
 		static const double cult[3][5]     = { {1.01,1.10364,1.19728,1.29093,1.38457}, {1.01,1.19728,1.38457,1.57185,1.75913}, {1.01,1.29093,1.57185,1.85278,2.1337} };
 		static const double phcMult[3][5]  = { {1.12,1.13083,1.14167,1.1525,1.16333}, {1.12,1.14167,1.16333,1.185,1.20667}, {1.12,1.1525,1.185,1.2175,1.25} };
 		static const double iltfu[3][5]    = { {0.18,0.17333,0.16667,0.16,0.15333}, {0.18,0.16667,0.15333,0.14,0.12667}, {0.18,0.16,0.14,0.12,0.1} };
 		const double D2D_BASE = 0.02;  // RateD2Dscreen baseline
 		const double PHC_BASE = 1.12;  // set to 1.0 if the model's own TBsymptomScreened does NOT already include the 1.12 baseline
 
-	
-
-					
 		// TPT PLHIV
 		if (CurrSim==85) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][1]; if (tpt3HP[yr][1] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][1]; } }
 		if (CurrSim==86) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][2]; if (tpt3HP[yr][2] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][2]; } }
 		if (CurrSim==87) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][3]; if (tpt3HP[yr][3] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][3]; } }
 		if (CurrSim==88) { for (int i = 35; i < 86; i++) { BaseIPTuptake[i] = IPTuptakeUlt * tptMult[yr][4]; if (tpt3HP[yr][4] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][4]; } }
-
-
 
 		// TPT household contacts
 		if (CurrSim==89) { for (int i = 35; i < 86; i++) { if (tpt3HP[yr][1] > TPTfraction3HP[i]) TPTfraction3HP[i] = tpt3HP[yr][1]; PropnHHcontactScreened[i] = hhScr[yr][1]; PropnHHcontactTPT[i] = 1.0; } }
@@ -29209,10 +29227,19 @@ void CalcCostModel()
 		costpop[cc][ly] = round(LYlostAIDSTB.out[CurrSim - 1][ly - 1]);
 		cc++;
 
-		//Dividing in 1000s so remember are in thoudands
+		costpopl[cc] = "AdultLYlostTB_HIVneg";
+		costpop[cc][ly] = 0;
+		costpop[cc][ly] = round(AdultLYlostTB_HIVneg.out[CurrSim - 1][ly - 1]);
+		cc++;
+
+		costpopl[cc] = "AdultYLdisabilityTB";
+		costpop[cc][ly] = 0;
+		costpop[cc][ly] = round(AdultYLdisabilityTB.out[CurrSim - 1][ly - 1]);
+		cc++;
+	
 		costpopl[cc] = "Adult TB DALYs";
 		costpop[cc][ly] = 0;
-		costpop[cc][ly] = round(AdultTBDALYs.out[CurrSim - 1][ly-1]);// / 1000;
+		costpop[cc][ly] = round(AdultTBDALYs.out[CurrSim - 1][ly-1]);
 		cc++;
 
 		// total incidence and mortality 
